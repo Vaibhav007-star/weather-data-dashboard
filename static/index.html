@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Data Dashboard — Live Sky Telemetry & 3D Dome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="sky-page">
+    <!-- Top Search & City Chips -->
+    <header class="sky-header">
+      <div class="sky-brand">
+        <h1>Atmospheric Weather Studio</h1>
+        <span class="source-pill" id="sourcePill">OPEN-METEO API</span>
+      </div>
+
+      <form id="citySearchForm" class="search-bar">
+        <input type="text" id="cityInput" placeholder="Search any city (e.g. Bengaluru, Tokyo, London)..." />
+        <button type="submit">Check Weather</button>
+      </form>
+    </header>
+
+    <div id="cityChips" class="city-chips"></div>
+
+    <!-- Hero: Current Conditions + 3D Atmospheric Sky Dome -->
+    <section class="hero-weather">
+      <div class="current-card">
+        <div class="loc-row">
+          <div>
+            <h2 id="cityName">—</h2>
+            <p id="cityCoords" class="muted">—</p>
+          </div>
+          <span class="cond-pill" id="condLabel">—</span>
+        </div>
+
+        <div class="temp-display">
+          <strong id="currTemp">—°</strong>
+          <span>Feels like <b id="feelsLike">—°C</b></span>
+        </div>
+
+        <div class="weather-stats">
+          <div><span>Humidity</span><strong id="currHumidity">—%</strong></div>
+          <div><span>Wind Speed</span><strong id="currWind">— km/h</strong></div>
+          <div><span>24h Rain Max</span><strong id="currRain">— mm</strong></div>
+        </div>
+      </div>
+
+      <div class="dome-card">
+        <div class="dome-head">
+          <span>3D Atmospheric Sky Simulation</span>
+          <small>Reacts dynamically to Clear / Cloudy / Rain conditions</small>
+        </div>
+        <div id="sky3dCanvas" class="sky-canvas"></div>
+      </div>
+    </section>
+
+    <!-- 7-Day Forecast Strip -->
+    <section class="forecast-strip" id="dailyStrip"></section>
+
+    <!-- Hourly Temperature & Precipitation Chart -->
+    <section class="chart-panel">
+      <div class="chart-head">
+        <h3>24-Hour Temperature (&deg;C) &amp; Precipitation (mm)</h3>
+      </div>
+      <div class="chart-box"><canvas id="hourlyChart"></canvas></div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
