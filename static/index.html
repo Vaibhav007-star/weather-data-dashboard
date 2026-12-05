@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Weather Data Dashboard — Live Sky Telemetry & 3D Dome</title>
+  <title>Atmospheric Weather Studio — Live Sky Telemetry &amp; 3D Dome</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -18,66 +18,147 @@
     }
   </script>
 </head>
-<body>
-  <main class="sky-page">
-    <!-- Top Search & City Chips -->
-    <header class="sky-header">
-      <div class="sky-brand">
-        <h1>Atmospheric Weather Studio</h1>
+<body id="top">
+  <a href="#main-content" class="skip-link">Skip to weather studio</a>
+
+  <!-- Sticky Sky Glass Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="Atmospheric Weather Studio home">
+        <span class="brand-mark" aria-hidden="true">&#9728;</span>
+        <span class="brand-text">Atmospheric Weather Studio</span>
         <span class="source-pill" id="sourcePill">OPEN-METEO API</span>
+      </a>
+
+      <button
+        id="navToggleBtn"
+        class="btn btn-ghost nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+        aria-label="Toggle navigation menu"
+      >
+        Menu
+      </button>
+
+      <nav id="primaryNav" class="primary-nav" aria-label="Dashboard sections">
+        <a href="#step-search" class="nav-link"><span class="nav-num">1</span> City</a>
+        <a href="#step-current" class="nav-link"><span class="nav-num">2</span> Current &amp; 3D Sky</a>
+        <a href="#step-daily" class="nav-link"><span class="nav-num">3</span> 7-Day</a>
+        <a href="#step-hourly" class="nav-link"><span class="nav-num">4</span> Compare &amp; Chart</a>
+      </nav>
+
+      <div class="segmented-control" role="group" aria-label="Temperature unit">
+        <button id="btnUnitC" class="btn btn-segment is-active" type="button" aria-pressed="true">&deg;C</button>
+        <button id="btnUnitF" class="btn btn-segment" type="button" aria-pressed="false">&deg;F</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container sky-page" tabindex="-1">
+    <div id="liveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <div id="weatherError" class="alert-banner hidden" role="alert">
+      <span id="weatherErrorText">Could not fetch weather for that city.</span>
+      <button id="retryWeatherBtn" class="btn btn-secondary btn-sm" type="button">Retry New Delhi</button>
+    </div>
+
+    <!-- STEP 1: Search & Quick City Chips -->
+    <section id="step-search" class="card search-section step-section" aria-labelledby="searchTitle">
+      <div class="search-head">
+        <div>
+          <h1 id="searchTitle">Live Global Weather &amp; Atmospheric Telemetry</h1>
+          <p class="muted">Search any city worldwide or tap a quick preset below.</p>
+        </div>
+        <form id="citySearchForm" class="search-bar">
+          <label for="cityInput" class="sr-only">City name</label>
+          <input type="text" id="cityInput" placeholder="Search city (e.g. Bengaluru, Tokyo, London)..." />
+          <button type="submit" id="searchSubmitBtn" class="btn btn-primary">Check Weather</button>
+        </form>
       </div>
 
-      <form id="citySearchForm" class="search-bar">
-        <input type="text" id="cityInput" placeholder="Search any city (e.g. Bengaluru, Tokyo, London)..." />
-        <button type="submit">Check Weather</button>
-      </form>
-    </header>
+      <div id="cityChips" class="city-chips" role="group" aria-label="Preset cities"></div>
+    </section>
 
-    <div id="cityChips" class="city-chips"></div>
-
-    <!-- Hero: Current Conditions + 3D Atmospheric Sky Dome -->
-    <section class="hero-weather">
-      <div class="current-card">
+    <!-- STEP 2: Current Conditions + 3D Atmospheric Sky Dome -->
+    <section id="step-current" class="hero-weather step-section" aria-label="Current weather and 3D sky simulation">
+      <article class="card current-card">
         <div class="loc-row">
           <div>
-            <h2 id="cityName">—</h2>
-            <p id="cityCoords" class="muted">—</p>
+            <h2 id="cityName">&mdash;</h2>
+            <p id="cityCoords" class="muted">&mdash;</p>
           </div>
-          <span class="cond-pill" id="condLabel">—</span>
+          <span class="cond-pill" id="condLabel">&mdash;</span>
         </div>
 
         <div class="temp-display">
-          <strong id="currTemp">—°</strong>
-          <span>Feels like <b id="feelsLike">—°C</b></span>
+          <strong id="currTemp">&mdash;&deg;</strong>
+          <span>Feels like <b id="feelsLike">&mdash;&deg;C</b></span>
         </div>
 
         <div class="weather-stats">
-          <div><span>Humidity</span><strong id="currHumidity">—%</strong></div>
-          <div><span>Wind Speed</span><strong id="currWind">— km/h</strong></div>
-          <div><span>24h Rain Max</span><strong id="currRain">— mm</strong></div>
+          <div class="stat-box"><span>Humidity</span><strong id="currHumidity">&mdash;%</strong></div>
+          <div class="stat-box"><span>Wind</span><strong id="currWind">&mdash; km/h</strong></div>
+          <div class="stat-box"><span>24h Rain Max</span><strong id="currRain">&mdash; mm</strong></div>
+          <div class="stat-box"><span>Pressure</span><strong id="currPressure">&mdash; hPa</strong></div>
+          <div class="stat-box"><span>UV / Clouds</span><strong id="currUvCloud">&mdash;</strong></div>
+          <div class="stat-box"><span>Sun Cycle</span><strong id="currSun">&mdash;</strong></div>
         </div>
-      </div>
+      </article>
 
-      <div class="dome-card">
+      <article class="card dome-card">
         <div class="dome-head">
-          <span>3D Atmospheric Sky Simulation</span>
-          <small>Reacts dynamically to Clear / Cloudy / Rain conditions</small>
+          <div>
+            <h3>3D Atmospheric Sky Simulation</h3>
+            <small class="muted">Drag to orbit &middot; Scroll to zoom &middot; Click a 7-day card to preview</small>
+          </div>
+          <div class="dome-actions">
+            <span class="badge-sky" id="skyModeBadge">CLEAR</span>
+            <button id="btnResetSky" class="btn btn-secondary btn-sm" type="button">Reset View</button>
+          </div>
         </div>
-        <div id="sky3dCanvas" class="sky-canvas"></div>
-      </div>
+        <div id="sky3dCanvas" class="sky-canvas" tabindex="0" role="application" aria-label="Interactive 3D atmospheric sky simulation reacting to current weather conditions"></div>
+      </article>
     </section>
 
-    <!-- 7-Day Forecast Strip -->
-    <section class="forecast-strip" id="dailyStrip"></section>
-
-    <!-- Hourly Temperature & Precipitation Chart -->
-    <section class="chart-panel">
-      <div class="chart-head">
-        <h3>24-Hour Temperature (&deg;C) &amp; Precipitation (mm)</h3>
+    <!-- STEP 3: 7-Day Forecast Strip -->
+    <section id="step-daily" class="step-section" aria-labelledby="dailyTitle">
+      <div class="section-head">
+        <h2 id="dailyTitle">7-Day Forecast</h2>
+        <button id="exportForecastBtn" class="btn btn-secondary btn-sm" type="button">Export Forecast CSV</button>
       </div>
-      <div class="chart-box"><canvas id="hourlyChart"></canvas></div>
+      <div class="forecast-strip" id="dailyStrip"></div>
+    </section>
+
+    <!-- STEP 4: City Comparison & 24-Hour Chart -->
+    <section id="step-hourly" class="card chart-panel step-section" aria-labelledby="hourlyTitle">
+      <div class="chart-head compare-head">
+        <div>
+          <h2 id="hourlyTitle">24-Hour Temperature &amp; City Comparison</h2>
+          <p class="muted">Compare hourly temperature curves against another global city.</p>
+        </div>
+        <div class="compare-controls">
+          <label for="compareCitySelect" class="sr-only">Compare with city</label>
+          <select id="compareCitySelect">
+            <option value="">No comparison city</option>
+          </select>
+        </div>
+      </div>
+      <div id="compareSummary" class="compare-summary hidden" aria-live="polite"></div>
+      <div class="chart-box">
+        <canvas id="hourlyChart" role="img" aria-label="24-hour temperature and precipitation chart"></canvas>
+      </div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-meta">
+        <strong>Atmospheric Weather Studio</strong> &middot; Powered by Open-Meteo API, FastAPI, Chart.js &amp; Three.js
+      </p>
+      <a href="#top" class="footer-link">Back to Top &uarr;</a>
+    </div>
+  </footer>
 
   <script type="module" src="/static/app.js"></script>
 </body>

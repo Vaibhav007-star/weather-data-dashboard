@@ -29,3 +29,9 @@ def test_fetch_weather_and_fastapi():
     res = client.get("/api/weather?city=Tokyo")
     assert res.status_code == 200
     assert res.json()["city"] == "Tokyo"
+    assert "pressure_hpa" in res.json()["current"]
+
+    cmp_res = client.get("/api/compare?city1=New%20Delhi&city2=London")
+    assert cmp_res.status_code == 200
+    assert cmp_res.json()["primary"]["city"] == "New Delhi"
+    assert cmp_res.json()["secondary"]["city"] == "London"

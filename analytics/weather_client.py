@@ -67,6 +67,12 @@ def _fallback_weather(city: str, lat: float, lon: float, country: str) -> dict[s
             "feels_like_c": round(base_temp + 1.5, 1),
             "humidity_pct": 68 if mode == "rain" else 48,
             "wind_kmh": 14.5,
+            "wind_dir_deg": (seed_val * 17) % 360,
+            "pressure_hpa": 1009 + (seed_val % 12),
+            "cloud_cover_pct": 85 if mode == "rain" else (55 if mode == "cloudy" else 10),
+            "uv_index": 2.0 if mode == "rain" else (4.5 if mode == "cloudy" else 7.2),
+            "sunrise": "06:24",
+            "sunset": "18:12",
             "condition": cond,
             "mode": mode,
         },
@@ -106,9 +112,9 @@ def fetch_weather(city: str = "New Delhi") -> dict[str, Any]:
             params={
                 "latitude": lat,
                 "longitude": lon,
-                "current": "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
+                "current": "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure,cloud_cover",
                 "hourly": "temperature_2m,precipitation",
-                "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+                "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset",
                 "forecast_days": 7,
                 "timezone": "auto",
             },
@@ -148,6 +154,10 @@ def fetch_weather(city: str = "New Delhi") -> dict[str, Any]:
                 }
             )
 
+        d_sunrise = data["daily"].get("sunrise", [""])[0]
+        d_sunset = data["daily"].get("sunset", [""])[0]
+        d_uv = data["daily"].get("uv_index_max", [0])[0]
+
         return {
             "city": resolved_name,
             "country": country,
@@ -159,6 +169,12 @@ def fetch_weather(city: str = "New Delhi") -> dict[str, Any]:
                 "feels_like_c": round(float(curr["apparent_temperature"]), 1),
                 "humidity_pct": int(curr["relative_humidity_2m"]),
                 "wind_kmh": round(float(curr["wind_speed_10m"]), 1),
+                "wind_dir_deg": int(curr.get("wind_direction_10m", 0) or 0),
+                "pressure_hpa": round(float(curr.get("surface_pressure", 1013.0) or 1013.0), 1),
+                "cloud_cover_pct": int(curr.get("cloud_cover", 0) or 0),
+                "uv_index": round(float(d_uv or 0.0), 1),
+                "sunrise": d_sunrise[-5:] if d_sunrise else "06:15",
+                "sunset": d_sunset[-5:] if d_sunset else "18:15",
                 "condition": cond,
                 "mode": mode,
             },

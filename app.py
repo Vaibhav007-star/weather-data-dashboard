@@ -31,6 +31,14 @@ def api_weather(city: str = Query(default="New Delhi", min_length=1)):
     return fetch_weather(city=city)
 
 
+@app.get("/api/compare")
+def api_compare(
+    city1: str = Query(default="New Delhi", min_length=1),
+    city2: str = Query(default="Tokyo", min_length=1),
+):
+    return {"primary": fetch_weather(city=city1), "secondary": fetch_weather(city=city2)}
+
+
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

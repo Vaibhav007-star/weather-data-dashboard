@@ -1,4 +1,7 @@
 import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const DEFAULT_CAM = new THREE.Vector3(0, 6, 32);
 
 export class AtmosphericSky3D {
   constructor(containerEl) {
@@ -9,12 +12,20 @@ export class AtmosphericSky3D {
     const w = containerEl.clientWidth || 560;
     const h = containerEl.clientHeight || 270;
     this.camera = new THREE.PerspectiveCamera(45, w / h, 0.5, 200);
-    this.camera.position.set(0, 6, 32);
+    this.camera.position.copy(DEFAULT_CAM);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setSize(w, h);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     containerEl.appendChild(this.renderer.domElement);
+
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.minDistance = 16;
+    this.controls.maxDistance = 58;
+    this.controls.maxPolarAngle = Math.PI * 0.65;
+
+    this.windSpeed = 12;
 
     this.scene.add(new THREE.AmbientLight(0xe0f2fe, 0.9));
     const dir = new THREE.DirectionalLight(0xffffff, 1.2);
@@ -28,20 +39,28 @@ export class AtmosphericSky3D {
     this.rainDrops = [];
     this.clouds = [];
     this.sunMesh = null;
+    this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    window.addEventListener("resize", () => {
-      const nw = this.container.clientWidth || 560;
-      const nh = this.container.clientHeight || 270;
-      this.camera.aspect = nw / nh;
-      this.camera.updateProjectionMatrix();
-      this.renderer.setSize(nw, nh);
-    });
+    if (typeof ResizeObserver !== "undefined") {
+      this._resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const { width, height } = entry.contentRect;
+          if (width > 0 && height > 0) {
+            this.camera.aspect = width / height;
+            this.camera.updateProjectionMatrix();
+            this.renderer.setSize(width, height);
+          }
+        }
+      });
+      this._resizeObserver.observe(this.container);
+    }
 
     this._animate();
   }
 
-  setCondition(mode) {
+  setCondition(mode, windKmh = 12) {
     this.mode = mode;
+    this.windSpeed = Math.max(4, windKmh);
     while (this.weatherGroup.children.length > 0) {
       const c = this.weatherGroup.children[0];
       this.weatherGroup.remove(c);
@@ -99,21 +118,31 @@ export class AtmosphericSky3D {
     }
   }
 
+  resetCamera() {
+    this.camera.position.copy(DEFAULT_CAM);
+    this.controls.target.set(0, 0, 0);
+    this.controls.update();
+  }
+
   _animate() {
     requestAnimationFrame(() => this._animate());
 
-    if (this.sunMesh) {
-      this.sunMesh.rotation.y += 0.008;
+    if (!this.reducedMotion) {
+      const windFactor = this.windSpeed / 250;
+      if (this.sunMesh) {
+        this.sunMesh.rotation.y += 0.008;
+      }
+      this.clouds.forEach((c, idx) => {
+        c.position.x += 0.015 + windFactor + idx * 0.002;
+        if (c.position.x > 18) c.position.x = -18;
+      });
+      this.rainDrops.forEach((d) => {
+        d.position.y -= 0.25 + windFactor * 2;
+        if (d.position.y < -6) d.position.y = 8;
+      });
     }
-    this.clouds.forEach((c, idx) => {
-      c.position.x += 0.018 + idx * 0.002;
-      if (c.position.x > 18) c.position.x = -18;
-    });
-    this.rainDrops.forEach((d) => {
-      d.position.y -= 0.25;
-      if (d.position.y < -6) d.position.y = 8;
-    });
 
+    this.controls.update();
     this.renderer.render(this.scene, this.camera);
   }
 }
